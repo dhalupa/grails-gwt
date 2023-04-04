@@ -1,8 +1,9 @@
 package org.codehaus.groovy.grails.plugins.gwt
 
+import grails.gorm.transactions.Transactional
 import grails.plugins.gwt.shared.Action
 import grails.plugins.gwt.shared.Response
-import grails.transaction.Transactional
+
 import grails.util.GrailsNameUtils
 import org.springframework.context.ApplicationContext
 import org.springframework.context.ApplicationContextAware

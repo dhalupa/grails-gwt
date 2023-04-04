@@ -1,0 +1,2 @@
+- 0.3-ABZ
+ GwtActionService and GwtController moved to RF2 in order to support multitenancy
