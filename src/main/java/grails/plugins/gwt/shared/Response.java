@@ -1,5 +1,7 @@
 package grails.plugins.gwt.shared;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
+
 import java.io.Serializable;
 
 /**
@@ -8,5 +10,5 @@ import java.io.Serializable;
  * example, a search action would have a response that contained the
  * (serializable) search results.
  */
-public interface Response extends Serializable {
+public interface Response extends Serializable, IsSerializable {
 }

@@ -1,5 +1,7 @@
 package grails.plugins.gwt.shared;
 
+import com.google.gwt.user.client.rpc.IsSerializable;
+
 import java.io.Serializable;
 
 /**
@@ -8,5 +10,5 @@ import java.io.Serializable;
  * towards client-server communication (hence the {@link Response}).
  * @param <T> The type of the response associated with this action.
  */
-public interface Action<T extends Response> extends Serializable {
+public interface Action<T extends Response> extends Serializable, IsSerializable {
 }
