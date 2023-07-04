@@ -74,7 +74,7 @@ dependencies {
     testImplementation "org.grails:grails-gorm-testing-support"
     testImplementation "org.mockito:mockito-core"
     testImplementation "org.grails:grails-web-testing-support"
-    implementation 'com.google.gwt:gwt-servlet:2.5.1'
+    implementation 'com.google.gwt:gwt-servlet:2.6.1'
 }
 
 
