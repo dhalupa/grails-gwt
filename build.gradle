@@ -15,7 +15,7 @@ plugins {
     id 'maven-publish'
 }
 
-version "0.4-SNAPSHOT"
+version "0.6-SNAPSHOT"
 group "org.grails.plugins"
 
 apply plugin: 'eclipse'
@@ -107,12 +107,17 @@ bootJar.enabled = false
 //    packagePlugin = true
 //}
 
+task sourceJar(type: Jar) {
+    classifier 'sources'
+    from sourceSets.main.allJava
+}
 
 
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
+            artifact tasks.sourceJar
         }
     }
 }
@@ -131,3 +136,5 @@ artifactory {
     }
 
 }
+
+

@@ -5,6 +5,8 @@ import com.google.gwt.user.server.rpc.RPC
 import com.google.gwt.user.server.rpc.RPCRequest
 import com.google.gwt.user.server.rpc.RemoteServiceServlet
 import grails.core.GrailsApplication
+import grails.gorm.multitenancy.CurrentTenant
+import grails.gorm.multitenancy.Tenants
 import grails.util.GrailsClassUtils
 import grails.util.GrailsNameUtils
 import grails.web.context.ServletContextHolder
@@ -28,8 +30,20 @@ class GwtController extends RemoteServiceServlet {
      * The default action simply delegates to the GWT RemoteServiceServlet.
      */
     def index = {
-        doPost(request, response)
-        response.outputStream.flush()
+        if (this.multiTenantMode) {
+            Tenants.withCurrent {
+                doPost(request, response)
+                response.outputStream.flush()
+            }
+        } else {
+            doPost(request, response)
+            response.outputStream.flush()
+        }
+
+    }
+
+    boolean isMultiTenantMode() {
+        return grailsApplication.config.getProperty('rf.multiTenancy.mode', Boolean, false)
     }
 
     /**
