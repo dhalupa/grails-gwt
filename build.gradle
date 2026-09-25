@@ -21,7 +21,7 @@ plugins {
 
 apply plugin: "org.apache.grails.gradle.grails-plugin"
 
-version = "0.7-SNAPSHOT"
+version = "8.0.0-SNAPSHOT"
 group = "org.grails.plugins"
 
 repositories {
@@ -60,6 +60,18 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = 'abz'
+            url = version.endsWith('SNAPSHOT') ?
+                    'https://artifactory.abz-reporting.com/artifactory/plugins-snapshot-local' :
+                    'https://artifactory.abz-reporting.com/artifactory/plugins-release-local'
+            credentials {
+                username = findProperty('abzLdapUser')
+                password = findProperty('abzLdapPassword')
+            }
         }
     }
 }
