@@ -22,8 +22,8 @@ package org.codehaus.groovy.grails.plugins.gwt;
 
 import java.io.IOException;
 import java.util.Date;
-import javax.servlet.*;
-import javax.servlet.http.*;
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
 
 /**
  * Servlet filter that ensures that the *.nocache.js files generated

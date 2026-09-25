@@ -12,7 +12,7 @@ import grails.util.GrailsNameUtils
 import grails.web.context.ServletContextHolder
 
 import java.lang.reflect.UndeclaredThrowableException
-import javax.servlet.ServletContext
+import jakarta.servlet.ServletContext
 
 
 /**
@@ -29,7 +29,7 @@ class GwtController extends RemoteServiceServlet {
     /**
      * The default action simply delegates to the GWT RemoteServiceServlet.
      */
-    def index = {
+    def index() {
         if (this.multiTenantMode) {
             Tenants.withCurrent {
                 doPost(request, response)

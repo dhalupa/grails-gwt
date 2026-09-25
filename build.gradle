@@ -1,140 +1,65 @@
 buildscript {
     repositories {
-        maven { url "https://plugins.gradle.org/m2/" }
-        maven { url "https://repo.grails.org/grails/core" }
+        mavenCentral()
+        maven { url = 'https://repo.grails.org/grails/restricted' }
+        // Grails 8.0.0-RC1 is only in the Apache staging repository
+        maven { url = 'https://repository.apache.org/content/groups/staging' }
     }
-    dependencies {
-        classpath "org.grails:grails-gradle-plugin:$grailsGradlePluginVersion"
-//        classpath "com.bertramlabs.plugins:asset-pipeline-gradle:3.3.4"
-        classpath group: 'org.jfrog.buildinfo', name: 'build-info-extractor-gradle', version: '4.9.3'
+    dependencies { // Not Published to Gradle Plugin Portal
+        classpath platform("org.apache.grails:grails-bom:$grailsVersion")
+        classpath "org.apache.grails:grails-gradle-plugins"
     }
 }
 
 plugins {
-    id "com.jfrog.artifactory" version "4.18.3"
-    id 'maven-publish'
+    id "maven-publish"
+    id "idea"
+    id "eclipse"
+    // gwt-servlet 2.6.1 is built on javax.servlet. This rewrites it to jakarta.servlet.
+    id "com.netflix.nebula.jakartaee-migration" version "2.0.2"
 }
 
-version "0.6-SNAPSHOT"
-group "org.grails.plugins"
+apply plugin: "org.apache.grails.gradle.grails-plugin"
 
-apply plugin: 'eclipse'
-apply plugin: 'idea'
-apply plugin: "org.grails.grails-plugin"
-//apply plugin: "asset-pipeline"
-apply plugin: "org.grails.grails-gsp"
-
-
+version = "0.7-SNAPSHOT"
+group = "org.grails.plugins"
 
 repositories {
-    mavenLocal()
     mavenCentral()
-    maven { url "https://repo.grails.org/grails/core" }
-    maven {
-        credentials {
-            username abzLdapUser
-            password abzLdapPassword
-        }
-        url 'https://artifactory.abz-reporting.com/artifactory/libs'
-    }
+    maven { url = 'https://repo.grails.org/grails/restricted' }
+    maven { url = 'https://repository.apache.org/content/groups/staging' }
 }
 
-configurations {
-    developmentOnly
-    runtimeClasspath {
-        extendsFrom developmentOnly
-    }
+jakartaeeMigration {
+    migrate()
 }
 
 dependencies {
-    developmentOnly("org.springframework.boot:spring-boot-devtools")
-    compileOnly "io.micronaut:micronaut-inject-groovy"
-    console "org.grails:grails-console"
-    implementation "org.springframework.boot:spring-boot-starter-logging"
-    implementation "org.springframework.boot:spring-boot-starter-validation"
+    profile "org.apache.grails.profiles:plugin"
+    implementation platform("org.apache.grails:grails-bom:$grailsVersion")
+    implementation "org.apache.grails:grails-core"
+    implementation "org.apache.grails:grails-data-hibernate5"
+    implementation "org.apache.grails:grails-services"
+    implementation "org.apache.grails:grails-url-mappings"
+    implementation "org.apache.grails:grails-web-boot"
+    implementation "org.apache.grails:grails-logging"
     implementation "org.springframework.boot:spring-boot-autoconfigure"
-    implementation "org.grails:grails-core"
-    implementation "org.springframework.boot:spring-boot-starter-actuator"
-    implementation "org.springframework.boot:spring-boot-starter-tomcat"
-    implementation "org.grails:grails-web-boot"
-    implementation "org.grails:grails-logging"
-    implementation "org.grails:grails-plugin-rest"
-    implementation "org.grails:grails-plugin-databinding"
-    implementation "org.grails:grails-plugin-i18n"
-    implementation "org.grails:grails-plugin-services"
-    implementation "org.grails:grails-plugin-url-mappings"
-    implementation "org.grails:grails-plugin-interceptors"
-    implementation "org.grails.plugins:cache"
-    implementation "org.grails.plugins:async"
-    implementation "org.grails.plugins:scaffolding"
-    implementation "org.grails.plugins:gsp"
-    profile "org.grails.profiles:web-plugin"
-    runtimeOnly "com.bertramlabs.plugins:asset-pipeline-grails:3.3.4"
-    testImplementation "io.micronaut:micronaut-inject-groovy"
-    testImplementation "org.grails:grails-gorm-testing-support"
-    testImplementation "org.mockito:mockito-core"
-    testImplementation "org.grails:grails-web-testing-support"
-    implementation 'com.google.gwt:gwt-servlet:2.6.1'
+    implementation "org.springframework.boot:spring-boot-starter-logging"
+    api "com.google.gwt:gwt-servlet:2.6.1"
+    testImplementation "org.apache.grails:grails-testing-support-datamapping"
+    testImplementation "org.spockframework:spock-core"
 }
 
+compileJava.options.release = 21
 
-bootRun {
-    ignoreExitValue true
-    jvmArgs(
-            '-Dspring.output.ansi.enabled=always',
-            '-noverify',
-            '-XX:TieredStopAtLevel=1',
-            '-Xmx1024m')
-    sourceResources sourceSets.main
-    String springProfilesActive = 'spring.profiles.active'
-    systemProperty springProfilesActive, System.getProperty(springProfilesActive)
-}
-
-tasks.withType(GroovyCompile) {
-    configure(groovyOptions) {
-        forkOptions.jvmArgs = ['-Xmx1024m']
-    }
-}
-
-tasks.withType(Test) {
+tasks.withType(Test).configureEach {
     useJUnitPlatform()
 }
-// enable if you wish to package this plugin as a standalone application
-bootJar.enabled = false
-
-
-//assets {
-//    packagePlugin = true
-//}
-
-task sourceJar(type: Jar) {
-    classifier 'sources'
-    from sourceSets.main.allJava
-}
-
 
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-            artifact tasks.sourceJar
         }
     }
 }
-
-artifactory {
-    contextUrl = 'https://artifactory.abz-reporting.com/artifactory'
-    publish {
-        repository {
-            repoKey = version.contains('SNAPSHOT') ? 'plugins-snapshot-local' : 'plugins-release-local'
-            username = "${abzLdapUser}"
-            password = "${abzLdapPassword}"
-        }
-        defaults {
-            publications('mavenJava')
-        }
-    }
-
-}
-
-
